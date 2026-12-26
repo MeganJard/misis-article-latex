@@ -1,4 +1,13 @@
-# Шаблон научной статьи НИТУ «МИСиС» (LaTeX)
+# Графовый отбор инструментов MCP как задача о ранце с предшествованием и контроль предусловий при вызовах функций LLM-агентом
+
+[![Build](https://github.com/MeganJard/misis-article-latex/actions/workflows/build.yml/badge.svg)](https://github.com/MeganJard/misis-article-latex/actions/workflows/build.yml)
+
+**Авторы:** Я. О. Богданов (`m2600257@edu.misis.ru`), С. В. Ширкин (`shirkin.sv@misis.ru`), кафедра инженерной кибернетики НИТУ «МИСИС».  
+**PDF-версия:** собирается автоматически в GitHub Actions (`Actions → Build → Artifacts → article.pdf`) из [article.tex](article.tex) и векторных графиков в `figures/`.
+
+---
+
+## О шаблоне НИТУ «МИСиС» (LaTeX)
 
 LaTeX-шаблон статьи для сборника НИТУ «МИСиС»: XeLaTeX, две колонки.  
 Репозиторий: [sadekovlar/misis-article-latex](https://github.com/sadekovlar/misis-article-latex)
