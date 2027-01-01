@@ -1,9 +1,10 @@
-# Графовый отбор инструментов MCP как задача о ранце с предшествованием и контроль предусловий при вызовах функций LLM-агентом
+# Посредник OntoMCP для бюджетного отбора инструментов и контроля предусловий языкового агента
 
 [![Build](https://github.com/MeganJard/misis-article-latex/actions/workflows/build.yml/badge.svg)](https://github.com/MeganJard/misis-article-latex/actions/workflows/build.yml)
 
 **Авторы:** Я. О. Богданов (`m2600257@edu.misis.ru`), С. В. Ширкин (`shirkin.sv@misis.ru`), кафедра инженерной кибернетики НИТУ «МИСИС».  
-**PDF-версия:** собирается автоматически в GitHub Actions (`Actions → Build → Artifacts → article.pdf`) из [article.tex](article.tex) и векторных графиков в `figures/`.
+**PDF-версия:** собирается автоматически в GitHub Actions (`Actions → Build → Artifacts → article.pdf`) из [article.tex](article.tex) и векторных графиков в `figures/`.  
+**Набор данных и код:** модельный каталог ТОиР, запросы и агрегированные метрики находятся в [`dataset/`](dataset/), исходный код алгоритмов и экспериментов — в [`code/`](code/).
 
 ---
 

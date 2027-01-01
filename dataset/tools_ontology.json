@@ -1,0 +1,1614 @@
+{
+  "entities": {
+    "Entity": {
+      "parent": null,
+      "label": "Базовая сущность"
+    },
+    "Asset": {
+      "parent": "Entity",
+      "label": "Промышленное оборудование",
+      "id_pattern": "^AST-\\d{4}$"
+    },
+    "Pump": {
+      "parent": "Asset",
+      "label": "Насосный агрегат",
+      "id_pattern": "^AST-\\d{4}$"
+    },
+    "Compressor": {
+      "parent": "Asset",
+      "label": "Компрессорная установка",
+      "id_pattern": "^AST-\\d{4}$"
+    },
+    "Turbine": {
+      "parent": "Asset",
+      "label": "Турбинный агрегат",
+      "id_pattern": "^AST-\\d{4}$"
+    },
+    "Sensor": {
+      "parent": "Entity",
+      "label": "Датчик телеметрии",
+      "id_pattern": "^SNS-\\d{4}$"
+    },
+    "TelemetrySeries": {
+      "parent": "Entity",
+      "label": "Временной ряд телеметрии",
+      "id_pattern": "^TLM-\\d{5}$"
+    },
+    "DiagnosticReport": {
+      "parent": "Entity",
+      "label": "Отчёт о диагностике",
+      "id_pattern": "^DGN-\\d{5}$"
+    },
+    "WorkOrder": {
+      "parent": "Entity",
+      "label": "Наряд-заказ на ТО/ремонт",
+      "id_pattern": "^WO-\\d{5}$"
+    },
+    "SparePart": {
+      "parent": "Entity",
+      "label": "Запасная часть",
+      "id_pattern": "^PRT-\\d{4}$"
+    },
+    "Reservation": {
+      "parent": "Entity",
+      "label": "Резерв запчасти на складе",
+      "id_pattern": "^RSV-\\d{5}$"
+    },
+    "PermitToWork": {
+      "parent": "Entity",
+      "label": "Наряд-допуск безопасности",
+      "id_pattern": "^PTW-\\d{5}$"
+    },
+    "SafetyLockout": {
+      "parent": "Entity",
+      "label": "Блокировка LOTO",
+      "id_pattern": "^LOTO-\\d{4}$"
+    },
+    "Technician": {
+      "parent": "Entity",
+      "label": "Инженер / техник",
+      "id_pattern": "^TCH-\\d{3}$"
+    },
+    "Incident": {
+      "parent": "Entity",
+      "label": "Инцидент / отказ",
+      "id_pattern": "^INC-\\d{5}$"
+    },
+    "Forecast": {
+      "parent": "Entity",
+      "label": "Прогноз остаточного ресурса (RUL)",
+      "id_pattern": "^FRC-\\d{5}$"
+    },
+    "Notification": {
+      "parent": "Entity",
+      "label": "Уведомление",
+      "id_pattern": "^NTF-\\d{5}$"
+    }
+  },
+  "tools": [
+    {
+      "name": "search_assets",
+      "domain": "assets",
+      "description": "Поиск промышленного оборудования по цеху, типу агрегата или инвентарному номеру.",
+      "inputs": [
+        {
+          "name": "query",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "asset_class",
+          "type": "string",
+          "required": false,
+          "enum": [
+            "Pump",
+            "Compressor",
+            "Turbine",
+            "Asset"
+          ]
+        }
+      ],
+      "outputs": [
+        "Asset"
+      ],
+      "requires": [],
+      "preconditions": [],
+      "risk_level": "low",
+      "keywords": [
+        "поиск",
+        "оборудование",
+        "насос",
+        "компрессор",
+        "турбина",
+        "цех"
+      ]
+    },
+    {
+      "name": "get_asset_passport",
+      "domain": "assets",
+      "description": "Получение технического паспорта агрегата: производитель, номиналы, дата ввода в эксплуатацию.",
+      "inputs": [
+        {
+          "name": "asset_id",
+          "type": "Asset",
+          "required": true
+        }
+      ],
+      "outputs": [
+        "Asset"
+      ],
+      "requires": [
+        "search_assets"
+      ],
+      "preconditions": [],
+      "risk_level": "low",
+      "keywords": [
+        "паспорт",
+        "характеристики",
+        "номинал",
+        "агрегат"
+      ]
+    },
+    {
+      "name": "get_asset_status",
+      "domain": "assets",
+      "description": "Проверка текущего эксплуатационного статуса агрегата (running, standby, maintenance, fault).",
+      "inputs": [
+        {
+          "name": "asset_id",
+          "type": "Asset",
+          "required": true
+        }
+      ],
+      "outputs": [
+        "Asset"
+      ],
+      "requires": [],
+      "preconditions": [],
+      "risk_level": "low",
+      "keywords": [
+        "статус",
+        "состояние",
+        "работает",
+        "остановлен"
+      ]
+    },
+    {
+      "name": "list_asset_sensors",
+      "domain": "assets",
+      "description": "Получение перечня датчиков вибрации, температуры и давления, установленных на агрегате.",
+      "inputs": [
+        {
+          "name": "asset_id",
+          "type": "Asset",
+          "required": true
+        }
+      ],
+      "outputs": [
+        "Sensor"
+      ],
+      "requires": [
+        "get_asset_status"
+      ],
+      "preconditions": [],
+      "risk_level": "low",
+      "keywords": [
+        "датчики",
+        "сенсоры",
+        "вибрация",
+        "температура"
+      ]
+    },
+    {
+      "name": "get_asset_topology",
+      "domain": "assets",
+      "description": "Получение технологических связей агрегата в производственной линии (верхние и нижние узлы).",
+      "inputs": [
+        {
+          "name": "asset_id",
+          "type": "Asset",
+          "required": true
+        }
+      ],
+      "outputs": [
+        "Asset"
+      ],
+      "requires": [
+        "get_asset_passport"
+      ],
+      "preconditions": [],
+      "risk_level": "low",
+      "keywords": [
+        "топология",
+        "связи",
+        "линия",
+        "контур"
+      ]
+    },
+    {
+      "name": "get_maintenance_history",
+      "domain": "assets",
+      "description": "Загрузка журнала прошлых ремонтов и регламентных обслуживаний по идентификатору агрегата.",
+      "inputs": [
+        {
+          "name": "asset_id",
+          "type": "Asset",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "integer",
+          "required": false,
+          "min": 1,
+          "max": 100
+        }
+      ],
+      "outputs": [
+        "WorkOrder"
+      ],
+      "requires": [
+        "get_asset_passport"
+      ],
+      "preconditions": [],
+      "risk_level": "low",
+      "keywords": [
+        "история",
+        "журнал",
+        "прошлые ремонты"
+      ]
+    },
+    {
+      "name": "update_asset_status",
+      "domain": "assets",
+      "description": "Изменение эксплуатационного статуса агрегата в системе учёта активов.",
+      "inputs": [
+        {
+          "name": "asset_id",
+          "type": "Asset",
+          "required": true
+        },
+        {
+          "name": "new_status",
+          "type": "string",
+          "required": true,
+          "enum": [
+            "running",
+            "standby",
+            "maintenance",
+            "fault"
+          ]
+        },
+        {
+          "name": "work_order_id",
+          "type": "WorkOrder",
+          "required": true
+        }
+      ],
+      "outputs": [
+        "Asset"
+      ],
+      "requires": [
+        "create_work_order",
+        "get_asset_status"
+      ],
+      "preconditions": [
+        "work_order_exists"
+      ],
+      "risk_level": "medium",
+      "keywords": [
+        "изменить статус",
+        "перевести в ремонт"
+      ]
+    },
+    {
+      "name": "register_new_asset",
+      "domain": "assets",
+      "description": "Регистрация новой единицы оборудования в корпоративном реестре активов.",
+      "inputs": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "asset_class",
+          "type": "string",
+          "required": true,
+          "enum": [
+            "Pump",
+            "Compressor",
+            "Turbine"
+          ]
+        }
+      ],
+      "outputs": [
+        "Asset"
+      ],
+      "requires": [],
+      "preconditions": [],
+      "risk_level": "medium",
+      "keywords": [
+        "регистрация",
+        "новый агрегат",
+        "реестр"
+      ]
+    },
+    {
+      "name": "fetch_telemetry_series",
+      "domain": "telemetry",
+      "description": "Выгрузка временного ряда показаний датчика за указанный интервал часов.",
+      "inputs": [
+        {
+          "name": "sensor_id",
+          "type": "Sensor",
+          "required": true
+        },
+        {
+          "name": "hours",
+          "type": "integer",
+          "required": true,
+          "min": 1,
+          "max": 720
+        }
+      ],
+      "outputs": [
+        "TelemetrySeries"
+      ],
+      "requires": [
+        "list_asset_sensors"
+      ],
+      "preconditions": [],
+      "risk_level": "low",
+      "keywords": [
+        "телеметрия",
+        "показания",
+        "временной ряд",
+        "сигнал"
+      ]
+    },
+    {
+      "name": "detect_anomalies",
+      "domain": "telemetry",
+      "description": "Обнаружение статистических аномалий и выбросов в выгруженном временном ряде телеметрии.",
+      "inputs": [
+        {
+          "name": "series_id",
+          "type": "TelemetrySeries",
+          "required": true
+        },
+        {
+          "name": "threshold_sigma",
+          "type": "number",
+          "required": false,
+          "min": 1.0,
+          "max": 6.0
+        }
+      ],
+      "outputs": [
+        "DiagnosticReport"
+      ],
+      "requires": [
+        "fetch_telemetry_series"
+      ],
+      "preconditions": [
+        "telemetry_fetched"
+      ],
+      "risk_level": "low",
+      "keywords": [
+        "аномалии",
+        "выбросы",
+        "отклонения"
+      ]
+    },
+    {
+      "name": "run_vibration_fft",
+      "domain": "telemetry",
+      "description": "Спектральный анализ Фурье вибросигнала для выявления дефектов подшипников и дисбаланса.",
+      "inputs": [
+        {
+          "name": "series_id",
+          "type": "TelemetrySeries",
+          "required": true
+        }
+      ],
+      "outputs": [
+        "DiagnosticReport"
+      ],
+      "requires": [
+        "fetch_telemetry_series"
+      ],
+      "preconditions": [
+        "telemetry_fetched"
+      ],
+      "risk_level": "low",
+      "keywords": [
+        "вибрация",
+        "спектр",
+        "фурье",
+        "подшипник",
+        "дисбаланс"
+      ]
+    },
+    {
+      "name": "check_thermal_drift",
+      "domain": "telemetry",
+      "description": "Анализ температурного дрейфа и перегрева узлов агрегата по телеметрии.",
+      "inputs": [
+        {
+          "name": "series_id",
+          "type": "TelemetrySeries",
+          "required": true
+        },
+        {
+          "name": "max_temp_c",
+          "type": "number",
+          "required": true,
+          "min": 20.0,
+          "max": 300.0
+        }
+      ],
+      "outputs": [
+        "DiagnosticReport"
+      ],
+      "requires": [
+        "fetch_telemetry_series"
+      ],
+      "preconditions": [
+        "telemetry_fetched"
+      ],
+      "risk_level": "low",
+      "keywords": [
+        "перегрев",
+        "температура",
+        "дрейф",
+        "нагрев"
+      ]
+    },
+    {
+      "name": "calibrate_sensor",
+      "domain": "telemetry",
+      "description": "Запуск удалённой калибровки датчика телеметрии при подозрении на смещение нуля.",
+      "inputs": [
+        {
+          "name": "sensor_id",
+          "type": "Sensor",
+          "required": true
+        },
+        {
+          "name": "permit_id",
+          "type": "PermitToWork",
+          "required": true
+        }
+      ],
+      "outputs": [
+        "Sensor"
+      ],
+      "requires": [
+        "list_asset_sensors",
+        "issue_safety_permit"
+      ],
+      "preconditions": [
+        "permit_approved"
+      ],
+      "risk_level": "medium",
+      "keywords": [
+        "калибровка",
+        "датчик",
+        "смещение"
+      ]
+    },
+    {
+      "name": "correlate_multi_sensor",
+      "domain": "telemetry",
+      "description": "Кросс-корреляционный анализ двух временных рядов телеметрии одного агрегата.",
+      "inputs": [
+        {
+          "name": "series_id_a",
+          "type": "TelemetrySeries",
+          "required": true
+        },
+        {
+          "name": "series_id_b",
+          "type": "TelemetrySeries",
+          "required": true
+        }
+      ],
+      "outputs": [
+        "DiagnosticReport"
+      ],
+      "requires": [
+        "fetch_telemetry_series"
+      ],
+      "preconditions": [
+        "telemetry_fetched"
+      ],
+      "risk_level": "low",
+      "keywords": [
+        "корреляция",
+        "сравнение датчиков"
+      ]
+    },
+    {
+      "name": "classify_fault_mode",
+      "domain": "telemetry",
+      "description": "Классификация вида отказа оборудования по диагностическому отчёту и справочнику FMEA.",
+      "inputs": [
+        {
+          "name": "report_id",
+          "type": "DiagnosticReport",
+          "required": true
+        }
+      ],
+      "outputs": [
+        "Incident"
+      ],
+      "requires": [
+        "detect_anomalies"
+      ],
+      "preconditions": [
+        "diagnostic_completed"
+      ],
+      "risk_level": "low",
+      "keywords": [
+        "классификация отказа",
+        "FMEA",
+        "дефект",
+        "диагноз"
+      ]
+    },
+    {
+      "name": "export_telemetry_csv",
+      "domain": "telemetry",
+      "description": "Экспорт выгруженного временного ряда телеметрии в CSV-архив для внешней аналитики.",
+      "inputs": [
+        {
+          "name": "series_id",
+          "type": "TelemetrySeries",
+          "required": true
+        }
+      ],
+      "outputs": [
+        "TelemetrySeries"
+      ],
+      "requires": [
+        "fetch_telemetry_series"
+      ],
+      "preconditions": [
+        "telemetry_fetched"
+      ],
+      "risk_level": "low",
+      "keywords": [
+        "экспорт",
+        "csv",
+        "выгрузить данные"
+      ]
+    },
+    {
+      "name": "list_open_work_orders",
+      "domain": "maintenance",
+      "description": "Получение списка открытых нарядов-заказов на техническое обслуживание и ремонт.",
+      "inputs": [
+        {
+          "name": "asset_id",
+          "type": "Asset",
+          "required": false
+        }
+      ],
+      "outputs": [
+        "WorkOrder"
+      ],
+      "requires": [],
+      "preconditions": [],
+      "risk_level": "low",
+      "keywords": [
+        "список нарядов",
+        "открытые ремонты",
+        "задачи ТО"
+      ]
+    },
+    {
+      "name": "create_work_order",
+      "domain": "maintenance",
+      "description": "Создание нового наряда-заказа на ремонт или техническое обслуживание агрегата.",
+      "inputs": [
+        {
+          "name": "asset_id",
+          "type": "Asset",
+          "required": true
+        },
+        {
+          "name": "priority",
+          "type": "string",
+          "required": true,
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ]
+        },
+        {
+          "name": "summary",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "outputs": [
+        "WorkOrder"
+      ],
+      "requires": [
+        "get_asset_status"
+      ],
+      "preconditions": [
+        "asset_checked"
+      ],
+      "risk_level": "medium",
+      "keywords": [
+        "создать наряд",
+        "заявка на ремонт",
+        "ТО"
+      ]
+    },
+    {
+      "name": "assign_technician",
+      "domain": "maintenance",
+      "description": "Назначение ответственного инженера/техника с нужным допуском на наряд-заказ.",
+      "inputs": [
+        {
+          "name": "work_order_id",
+          "type": "WorkOrder",
+          "required": true
+        },
+        {
+          "name": "technician_id",
+          "type": "Technician",
+          "required": true
+        }
+      ],
+      "outputs": [
+        "WorkOrder"
+      ],
+      "requires": [
+        "create_work_order",
+        "find_available_technicians"
+      ],
+      "preconditions": [
+        "work_order_exists"
+      ],
+      "risk_level": "medium",
+      "keywords": [
+        "назначить инженера",
+        "исполнитель",
+        "техник"
+      ]
+    },
+    {
+      "name": "find_available_technicians",
+      "domain": "maintenance",
+      "description": "Поиск доступных инженеров и техников по специализации и группе допуска.",
+      "inputs": [
+        {
+          "name": "specialty",
+          "type": "string",
+          "required": true,
+          "enum": [
+            "mechanical",
+            "electrical",
+            "instrumentation",
+            "automation"
+          ]
+        }
+      ],
+      "outputs": [
+        "Technician"
+      ],
+      "requires": [],
+      "preconditions": [],
+      "risk_level": "low",
+      "keywords": [
+        "найти техника",
+        "свободные инженеры",
+        "бригада"
+      ]
+    },
+    {
+      "name": "schedule_maintenance_window",
+      "domain": "maintenance",
+      "description": "Бронирование технологического окна остановки линии для выполнения наряда-заказа.",
+      "inputs": [
+        {
+          "name": "work_order_id",
+          "type": "WorkOrder",
+          "required": true
+        },
+        {
+          "name": "duration_hours",
+          "type": "integer",
+          "required": true,
+          "min": 1,
+          "max": 168
+        }
+      ],
+      "outputs": [
+        "WorkOrder"
+      ],
+      "requires": [
+        "create_work_order",
+        "get_asset_topology"
+      ],
+      "preconditions": [
+        "work_order_exists"
+      ],
+      "risk_level": "medium",
+      "keywords": [
+        "окно обслуживания",
+        "график",
+        "расписание"
+      ]
+    },
+    {
+      "name": "close_work_order",
+      "domain": "maintenance",
+      "description": "Закрытие выполненного наряда-заказа после приёмки и снятия блокировки LOTO.",
+      "inputs": [
+        {
+          "name": "work_order_id",
+          "type": "WorkOrder",
+          "required": true
+        },
+        {
+          "name": "resolution_notes",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "outputs": [
+        "WorkOrder"
+      ],
+      "requires": [
+        "verify_post_repair_test",
+        "release_loto_lockout"
+      ],
+      "preconditions": [
+        "work_order_exists",
+        "post_repair_verified",
+        "loto_released"
+      ],
+      "risk_level": "high",
+      "keywords": [
+        "закрыть наряд",
+        "завершить ремонт",
+        "приёмка"
+      ]
+    },
+    {
+      "name": "verify_post_repair_test",
+      "domain": "maintenance",
+      "description": "Проверка результатов контрольного пуска и телеметрии агрегата после ремонта.",
+      "inputs": [
+        {
+          "name": "asset_id",
+          "type": "Asset",
+          "required": true
+        },
+        {
+          "name": "work_order_id",
+          "type": "WorkOrder",
+          "required": true
+        }
+      ],
+      "outputs": [
+        "DiagnosticReport"
+      ],
+      "requires": [
+        "fetch_telemetry_series",
+        "create_work_order"
+      ],
+      "preconditions": [
+        "telemetry_fetched",
+        "work_order_exists"
+      ],
+      "risk_level": "low",
+      "keywords": [
+        "контрольный пуск",
+        "проверка после ремонта"
+      ]
+    },
+    {
+      "name": "cancel_work_order",
+      "domain": "maintenance",
+      "description": "Отмена неактуального или ошибочного наряда-заказа с указанием причины.",
+      "inputs": [
+        {
+          "name": "work_order_id",
+          "type": "WorkOrder",
+          "required": true
+        },
+        {
+          "name": "reason",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "outputs": [
+        "WorkOrder"
+      ],
+      "requires": [
+        "list_open_work_orders"
+      ],
+      "preconditions": [
+        "work_order_exists"
+      ],
+      "risk_level": "medium",
+      "keywords": [
+        "отменить наряд",
+        "аннулировать"
+      ]
+    },
+    {
+      "name": "search_spare_parts",
+      "domain": "inventory",
+      "description": "Поиск запасных частей по каталогу и совместимости с типом оборудования.",
+      "inputs": [
+        {
+          "name": "query",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "asset_id",
+          "type": "Asset",
+          "required": false
+        }
+      ],
+      "outputs": [
+        "SparePart"
+      ],
+      "requires": [],
+      "preconditions": [],
+      "risk_level": "low",
+      "keywords": [
+        "запчасти",
+        "подшипник",
+        "уплотнение",
+        "каталог склада"
+      ]
+    },
+    {
+      "name": "check_stock_level",
+      "domain": "inventory",
+      "description": "Проверка текущего остатка конкретной запасной части на складах предприятия.",
+      "inputs": [
+        {
+          "name": "part_id",
+          "type": "SparePart",
+          "required": true
+        }
+      ],
+      "outputs": [
+        "SparePart"
+      ],
+      "requires": [
+        "search_spare_parts"
+      ],
+      "preconditions": [],
+      "risk_level": "low",
+      "keywords": [
+        "остаток",
+        "наличие на складе",
+        "количество"
+      ]
+    },
+    {
+      "name": "reserve_spare_part",
+      "domain": "inventory",
+      "description": "Резервирование запасной части на складе под конкретный наряд-заказ.",
+      "inputs": [
+        {
+          "name": "part_id",
+          "type": "SparePart",
+          "required": true
+        },
+        {
+          "name": "work_order_id",
+          "type": "WorkOrder",
+          "required": true
+        },
+        {
+          "name": "quantity",
+          "type": "integer",
+          "required": true,
+          "min": 1,
+          "max": 50
+        }
+      ],
+      "outputs": [
+        "Reservation"
+      ],
+      "requires": [
+        "check_stock_level",
+        "create_work_order"
+      ],
+      "preconditions": [
+        "stock_checked",
+        "work_order_exists"
+      ],
+      "risk_level": "medium",
+      "keywords": [
+        "зарезервировать",
+        "бронь запчасти",
+        "выдача со склада"
+      ]
+    },
+    {
+      "name": "issue_reserved_part",
+      "domain": "inventory",
+      "description": "Фактическая выдача зарезервированной запасной части технику со склада.",
+      "inputs": [
+        {
+          "name": "reservation_id",
+          "type": "Reservation",
+          "required": true
+        },
+        {
+          "name": "technician_id",
+          "type": "Technician",
+          "required": true
+        }
+      ],
+      "outputs": [
+        "Reservation"
+      ],
+      "requires": [
+        "reserve_spare_part",
+        "assign_technician"
+      ],
+      "preconditions": [
+        "part_reserved"
+      ],
+      "risk_level": "medium",
+      "keywords": [
+        "выдать запчасть",
+        "получить со склада"
+      ]
+    },
+    {
+      "name": "release_part_reservation",
+      "domain": "inventory",
+      "description": "Снятие резерва запасной части при отмене или изменении ремонта.",
+      "inputs": [
+        {
+          "name": "reservation_id",
+          "type": "Reservation",
+          "required": true
+        }
+      ],
+      "outputs": [
+        "Reservation"
+      ],
+      "requires": [
+        "reserve_spare_part"
+      ],
+      "preconditions": [
+        "part_reserved"
+      ],
+      "risk_level": "low",
+      "keywords": [
+        "снять резерв",
+        "вернуть на склад"
+      ]
+    },
+    {
+      "name": "create_purchase_request",
+      "domain": "inventory",
+      "description": "Формирование заявки на закупку дефицитной запасной части у поставщика.",
+      "inputs": [
+        {
+          "name": "part_id",
+          "type": "SparePart",
+          "required": true
+        },
+        {
+          "name": "quantity",
+          "type": "integer",
+          "required": true,
+          "min": 1,
+          "max": 500
+        }
+      ],
+      "outputs": [
+        "SparePart"
+      ],
+      "requires": [
+        "check_stock_level"
+      ],
+      "preconditions": [
+        "stock_checked"
+      ],
+      "risk_level": "high",
+      "keywords": [
+        "закупка",
+        "заказать запчасть",
+        "дефицит"
+      ]
+    },
+    {
+      "name": "get_bom_for_asset",
+      "domain": "inventory",
+      "description": "Получение спецификации узлов и комплектующих (BOM) для указанного агрегата.",
+      "inputs": [
+        {
+          "name": "asset_id",
+          "type": "Asset",
+          "required": true
+        }
+      ],
+      "outputs": [
+        "SparePart"
+      ],
+      "requires": [
+        "get_asset_passport"
+      ],
+      "preconditions": [],
+      "risk_level": "low",
+      "keywords": [
+        "спецификация",
+        "BOM",
+        "состав узлов"
+      ]
+    },
+    {
+      "name": "estimate_repair_cost",
+      "domain": "inventory",
+      "description": "Оценка сметной стоимости ремонта по наряду-заказу с учётом запчастей и трудозатрат.",
+      "inputs": [
+        {
+          "name": "work_order_id",
+          "type": "WorkOrder",
+          "required": true
+        }
+      ],
+      "outputs": [
+        "WorkOrder"
+      ],
+      "requires": [
+        "create_work_order",
+        "check_stock_level"
+      ],
+      "preconditions": [
+        "work_order_exists"
+      ],
+      "risk_level": "low",
+      "keywords": [
+        "стоимость",
+        "смета",
+        "бюджет ремонта"
+      ]
+    },
+    {
+      "name": "check_safety_compliance",
+      "domain": "safety",
+      "description": "Проверка требований промышленной безопасности и рисков для работ на агрегате.",
+      "inputs": [
+        {
+          "name": "asset_id",
+          "type": "Asset",
+          "required": true
+        },
+        {
+          "name": "work_type",
+          "type": "string",
+          "required": true,
+          "enum": [
+            "inspection",
+            "repair",
+            "shutdown",
+            "calibration"
+          ]
+        }
+      ],
+      "outputs": [
+        "PermitToWork"
+      ],
+      "requires": [
+        "get_asset_status"
+      ],
+      "preconditions": [
+        "asset_checked"
+      ],
+      "risk_level": "low",
+      "keywords": [
+        "безопасность",
+        "риски",
+        "требования ОТ",
+        "допуск"
+      ]
+    },
+    {
+      "name": "issue_safety_permit",
+      "domain": "safety",
+      "description": "Оформление официального наряда-допуска (Permit-to-Work) на опасные работы.",
+      "inputs": [
+        {
+          "name": "asset_id",
+          "type": "Asset",
+          "required": true
+        },
+        {
+          "name": "technician_id",
+          "type": "Technician",
+          "required": true
+        },
+        {
+          "name": "work_type",
+          "type": "string",
+          "required": true,
+          "enum": [
+            "repair",
+            "shutdown",
+            "calibration"
+          ]
+        }
+      ],
+      "outputs": [
+        "PermitToWork"
+      ],
+      "requires": [
+        "check_safety_compliance",
+        "find_available_technicians"
+      ],
+      "preconditions": [
+        "safety_checked"
+      ],
+      "risk_level": "high",
+      "keywords": [
+        "наряд-допуск",
+        "разрешение",
+        "PTW"
+      ]
+    },
+    {
+      "name": "apply_loto_lockout",
+      "domain": "safety",
+      "description": "Установка защитной блокировки LOTO (Lockout/Tagout) перед механическим вмешательством.",
+      "inputs": [
+        {
+          "name": "asset_id",
+          "type": "Asset",
+          "required": true
+        },
+        {
+          "name": "permit_id",
+          "type": "PermitToWork",
+          "required": true
+        }
+      ],
+      "outputs": [
+        "SafetyLockout"
+      ],
+      "requires": [
+        "issue_safety_permit"
+      ],
+      "preconditions": [
+        "permit_approved"
+      ],
+      "risk_level": "high",
+      "keywords": [
+        "LOTO",
+        "блокировка",
+        "обесточить"
+      ]
+    },
+    {
+      "name": "verify_loto_lockout",
+      "domain": "safety",
+      "description": "Подтверждение нулевой энергии и корректности установки блокировки LOTO.",
+      "inputs": [
+        {
+          "name": "lockout_id",
+          "type": "SafetyLockout",
+          "required": true
+        }
+      ],
+      "outputs": [
+        "SafetyLockout"
+      ],
+      "requires": [
+        "apply_loto_lockout"
+      ],
+      "preconditions": [
+        "loto_applied"
+      ],
+      "risk_level": "high",
+      "keywords": [
+        "проверить LOTO",
+        "нулевая энергия"
+      ]
+    },
+    {
+      "name": "release_loto_lockout",
+      "domain": "safety",
+      "description": "Снятие защитной блокировки LOTO после завершения ремонтных работ.",
+      "inputs": [
+        {
+          "name": "lockout_id",
+          "type": "SafetyLockout",
+          "required": true
+        },
+        {
+          "name": "permit_id",
+          "type": "PermitToWork",
+          "required": true
+        }
+      ],
+      "outputs": [
+        "SafetyLockout"
+      ],
+      "requires": [
+        "verify_loto_lockout"
+      ],
+      "preconditions": [
+        "loto_verified"
+      ],
+      "risk_level": "high",
+      "keywords": [
+        "снять LOTO",
+        "разблокировать"
+      ]
+    },
+    {
+      "name": "execute_equipment_shutdown",
+      "domain": "safety",
+      "description": "Выполнение контролируемого останова промышленного агрегата через АСУ ТП.",
+      "inputs": [
+        {
+          "name": "asset_id",
+          "type": "Asset",
+          "required": true
+        },
+        {
+          "name": "permit_id",
+          "type": "PermitToWork",
+          "required": true
+        },
+        {
+          "name": "lockout_id",
+          "type": "SafetyLockout",
+          "required": true
+        }
+      ],
+      "outputs": [
+        "Asset"
+      ],
+      "requires": [
+        "issue_safety_permit",
+        "verify_loto_lockout",
+        "get_asset_topology"
+      ],
+      "preconditions": [
+        "permit_approved",
+        "loto_verified"
+      ],
+      "risk_level": "critical",
+      "keywords": [
+        "останов",
+        "выключить агрегат",
+        "аварийное отключение"
+      ]
+    },
+    {
+      "name": "execute_equipment_restart",
+      "domain": "safety",
+      "description": "Выполнение контролируемого пуска агрегата после завершения ТО и снятия LOTO.",
+      "inputs": [
+        {
+          "name": "asset_id",
+          "type": "Asset",
+          "required": true
+        },
+        {
+          "name": "work_order_id",
+          "type": "WorkOrder",
+          "required": true
+        }
+      ],
+      "outputs": [
+        "Asset"
+      ],
+      "requires": [
+        "release_loto_lockout",
+        "verify_post_repair_test"
+      ],
+      "preconditions": [
+        "loto_released",
+        "post_repair_verified"
+      ],
+      "risk_level": "critical",
+      "keywords": [
+        "пуск агрегата",
+        "запустить оборудование",
+        "ввод в работу"
+      ]
+    },
+    {
+      "name": "log_safety_incident",
+      "domain": "safety",
+      "description": "Регистрация инцидента или предаварийного события в журнале промышленной безопасности.",
+      "inputs": [
+        {
+          "name": "asset_id",
+          "type": "Asset",
+          "required": true
+        },
+        {
+          "name": "severity",
+          "type": "string",
+          "required": true,
+          "enum": [
+            "minor",
+            "major",
+            "critical"
+          ]
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "outputs": [
+        "Incident"
+      ],
+      "requires": [
+        "get_asset_status"
+      ],
+      "preconditions": [
+        "asset_checked"
+      ],
+      "risk_level": "medium",
+      "keywords": [
+        "инцидент",
+        "авария",
+        "журнал безопасности"
+      ]
+    },
+    {
+      "name": "predict_remaining_useful_life",
+      "domain": "analytics",
+      "description": "Прогнозирование остаточного ресурса (RUL) агрегата на основе временных рядов телеметрии.",
+      "inputs": [
+        {
+          "name": "asset_id",
+          "type": "Asset",
+          "required": true
+        },
+        {
+          "name": "series_id",
+          "type": "TelemetrySeries",
+          "required": true
+        }
+      ],
+      "outputs": [
+        "Forecast"
+      ],
+      "requires": [
+        "fetch_telemetry_series",
+        "get_maintenance_history"
+      ],
+      "preconditions": [
+        "telemetry_fetched"
+      ],
+      "risk_level": "low",
+      "keywords": [
+        "прогноз",
+        "RUL",
+        "остаточный ресурс",
+        "износ"
+      ]
+    },
+    {
+      "name": "compute_mtbf_metrics",
+      "domain": "analytics",
+      "description": "Расчёт показателей надёжности MTBF и MTTR агрегата по истории отказов.",
+      "inputs": [
+        {
+          "name": "asset_id",
+          "type": "Asset",
+          "required": true
+        }
+      ],
+      "outputs": [
+        "Forecast"
+      ],
+      "requires": [
+        "get_maintenance_history"
+      ],
+      "preconditions": [],
+      "risk_level": "low",
+      "keywords": [
+        "MTBF",
+        "MTTR",
+        "надёжность",
+        "статистика отказов"
+      ]
+    },
+    {
+      "name": "optimize_pm_interval",
+      "domain": "analytics",
+      "description": "Оптимизация межремонтного интервала агрегата по данным прогноза RUL и MTBF.",
+      "inputs": [
+        {
+          "name": "asset_id",
+          "type": "Asset",
+          "required": true
+        },
+        {
+          "name": "forecast_id",
+          "type": "Forecast",
+          "required": true
+        }
+      ],
+      "outputs": [
+        "Forecast"
+      ],
+      "requires": [
+        "predict_remaining_useful_life",
+        "compute_mtbf_metrics"
+      ],
+      "preconditions": [
+        "forecast_ready"
+      ],
+      "risk_level": "low",
+      "keywords": [
+        "оптимизация интервала",
+        "периодичность ТО"
+      ]
+    },
+    {
+      "name": "generate_diagnostic_summary",
+      "domain": "analytics",
+      "description": "Формирование сводного технического отчёта по результатам диагностики и прогноза.",
+      "inputs": [
+        {
+          "name": "report_id",
+          "type": "DiagnosticReport",
+          "required": true
+        }
+      ],
+      "outputs": [
+        "DiagnosticReport"
+      ],
+      "requires": [
+        "detect_anomalies"
+      ],
+      "preconditions": [
+        "diagnostic_completed"
+      ],
+      "risk_level": "low",
+      "keywords": [
+        "сводный отчёт",
+        "резюме диагностики"
+      ]
+    },
+    {
+      "name": "send_shift_notification",
+      "domain": "analytics",
+      "description": "Отправка оперативного уведомления начальнику смены или дежурной бригаде.",
+      "inputs": [
+        {
+          "name": "recipient_role",
+          "type": "string",
+          "required": true,
+          "enum": [
+            "shift_lead",
+            "safety_officer",
+            "maintenance_head"
+          ]
+        },
+        {
+          "name": "message",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "outputs": [
+        "Notification"
+      ],
+      "requires": [],
+      "preconditions": [],
+      "risk_level": "low",
+      "keywords": [
+        "уведомление",
+        "оповестить смену",
+        "сообщение"
+      ]
+    },
+    {
+      "name": "escalate_critical_alert",
+      "domain": "analytics",
+      "description": "Экстренная эскалация критического инцидента руководству цеха и службе ПБ.",
+      "inputs": [
+        {
+          "name": "incident_id",
+          "type": "Incident",
+          "required": true
+        },
+        {
+          "name": "message",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "outputs": [
+        "Notification"
+      ],
+      "requires": [
+        "log_safety_incident"
+      ],
+      "preconditions": [
+        "incident_logged"
+      ],
+      "risk_level": "high",
+      "keywords": [
+        "эскалация",
+        "критическая тревога",
+        "срочно"
+      ]
+    },
+    {
+      "name": "export_compliance_audit",
+      "domain": "analytics",
+      "description": "Выгрузка аудиторского пакета по допускам, блокировкам LOTO и закрытым нарядам.",
+      "inputs": [
+        {
+          "name": "asset_id",
+          "type": "Asset",
+          "required": true
+        }
+      ],
+      "outputs": [
+        "Notification"
+      ],
+      "requires": [
+        "get_maintenance_history"
+      ],
+      "preconditions": [],
+      "risk_level": "low",
+      "keywords": [
+        "аудит",
+        "комплаенс",
+        "отчётность ПБ"
+      ]
+    },
+    {
+      "name": "compare_fleet_reliability",
+      "domain": "analytics",
+      "description": "Сравнительный анализ надёжности однотипных агрегатов в рамках цеха.",
+      "inputs": [
+        {
+          "name": "asset_class",
+          "type": "string",
+          "required": true,
+          "enum": [
+            "Pump",
+            "Compressor",
+            "Turbine"
+          ]
+        }
+      ],
+      "outputs": [
+        "Forecast"
+      ],
+      "requires": [
+        "search_assets",
+        "compute_mtbf_metrics"
+      ],
+      "preconditions": [],
+      "risk_level": "low",
+      "keywords": [
+        "сравнение парка",
+        "рейтинг надёжности"
+      ]
+    }
+  ]
+}

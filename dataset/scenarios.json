@@ -1,0 +1,867 @@
+{
+  "retrieval_scenarios": [
+    {
+      "id": "S01",
+      "query": "Найти все насосы в цехе и проверить паспорт выбранного агрегата",
+      "required_tools": [
+        "search_assets",
+        "get_asset_passport"
+      ],
+      "hops": 1
+    },
+    {
+      "id": "S02",
+      "query": "Проверить статус компрессора AST-1042 и выгрузить показания его датчиков за 48 часов",
+      "required_tools": [
+        "get_asset_status",
+        "list_asset_sensors",
+        "fetch_telemetry_series"
+      ],
+      "hops": 2
+    },
+    {
+      "id": "S03",
+      "query": "Выполнить спектральный анализ вибрации турбины и выявить дефект подшипника",
+      "required_tools": [
+        "get_asset_status",
+        "list_asset_sensors",
+        "fetch_telemetry_series",
+        "run_vibration_fft"
+      ],
+      "hops": 3
+    },
+    {
+      "id": "S04",
+      "query": "Обнаружить аномалии в телеметрии насоса и классифицировать вид отказа по FMEA",
+      "required_tools": [
+        "get_asset_status",
+        "list_asset_sensors",
+        "fetch_telemetry_series",
+        "detect_anomalies",
+        "classify_fault_mode"
+      ],
+      "hops": 3
+    },
+    {
+      "id": "S05",
+      "query": "Проверить перегрев и температурный дрейф компрессора за последние сутки",
+      "required_tools": [
+        "get_asset_status",
+        "list_asset_sensors",
+        "fetch_telemetry_series",
+        "check_thermal_drift"
+      ],
+      "hops": 3
+    },
+    {
+      "id": "S06",
+      "query": "Создать срочный наряд-заказ на ремонт насоса AST-2010 и назначить свободного механика",
+      "required_tools": [
+        "get_asset_status",
+        "create_work_order",
+        "find_available_technicians",
+        "assign_technician"
+      ],
+      "hops": 2
+    },
+    {
+      "id": "S07",
+      "query": "Забронировать технологическое окно для ремонта турбины с учётом её связей в линии",
+      "required_tools": [
+        "search_assets",
+        "get_asset_passport",
+        "get_asset_topology",
+        "get_asset_status",
+        "create_work_order",
+        "schedule_maintenance_window"
+      ],
+      "hops": 3
+    },
+    {
+      "id": "S08",
+      "query": "Найти совместимые подшипники на складе, проверить остаток и зарезервировать под наряд",
+      "required_tools": [
+        "search_spare_parts",
+        "check_stock_level",
+        "get_asset_status",
+        "create_work_order",
+        "reserve_spare_part"
+      ],
+      "hops": 2
+    },
+    {
+      "id": "S09",
+      "query": "Оформить заявку на закупку дефицитного уплотнения после проверки остатка на складе",
+      "required_tools": [
+        "search_spare_parts",
+        "check_stock_level",
+        "create_purchase_request"
+      ],
+      "hops": 2
+    },
+    {
+      "id": "S10",
+      "query": "Оценить сметную стоимость ремонта компрессора с учётом запчастей",
+      "required_tools": [
+        "get_asset_status",
+        "create_work_order",
+        "search_spare_parts",
+        "check_stock_level",
+        "estimate_repair_cost"
+      ],
+      "hops": 2
+    },
+    {
+      "id": "S11",
+      "query": "Получить спецификацию BOM узлов для насоса AST-1105",
+      "required_tools": [
+        "search_assets",
+        "get_asset_passport",
+        "get_bom_for_asset"
+      ],
+      "hops": 2
+    },
+    {
+      "id": "S12",
+      "query": "Оформить наряд-допуск безопасности на ремонт насоса и назначить электрика",
+      "required_tools": [
+        "get_asset_status",
+        "check_safety_compliance",
+        "find_available_technicians",
+        "issue_safety_permit"
+      ],
+      "hops": 2
+    },
+    {
+      "id": "S13",
+      "query": "Установить и подтвердить защитную блокировку LOTO на компрессоре перед ремонтом",
+      "required_tools": [
+        "get_asset_status",
+        "check_safety_compliance",
+        "find_available_technicians",
+        "issue_safety_permit",
+        "apply_loto_lockout",
+        "verify_loto_lockout"
+      ],
+      "hops": 3
+    },
+    {
+      "id": "S14",
+      "query": "Выполнить безопасный контролируемый останов турбины через АСУ ТП",
+      "required_tools": [
+        "get_asset_status",
+        "check_safety_compliance",
+        "find_available_technicians",
+        "issue_safety_permit",
+        "apply_loto_lockout",
+        "verify_loto_lockout",
+        "get_asset_passport",
+        "get_asset_topology",
+        "execute_equipment_shutdown"
+      ],
+      "hops": 4
+    },
+    {
+      "id": "S15",
+      "query": "Провести калибровку датчика давления после оформления наряда-допуска",
+      "required_tools": [
+        "get_asset_status",
+        "list_asset_sensors",
+        "check_safety_compliance",
+        "find_available_technicians",
+        "issue_safety_permit",
+        "calibrate_sensor"
+      ],
+      "hops": 3
+    },
+    {
+      "id": "S16",
+      "query": "Зарегистрировать критический инцидент на насосе и экстренно эскалировать службе ПБ",
+      "required_tools": [
+        "get_asset_status",
+        "log_safety_incident",
+        "escalate_critical_alert"
+      ],
+      "hops": 2
+    },
+    {
+      "id": "S17",
+      "query": "Спрогнозировать остаточный ресурс RUL агрегата по телеметрии и истории ремонтов",
+      "required_tools": [
+        "search_assets",
+        "get_asset_passport",
+        "get_maintenance_history",
+        "get_asset_status",
+        "list_asset_sensors",
+        "fetch_telemetry_series",
+        "predict_remaining_useful_life"
+      ],
+      "hops": 3
+    },
+    {
+      "id": "S18",
+      "query": "Рассчитать показатели надёжности MTBF и MTTR для турбины AST-3001",
+      "required_tools": [
+        "search_assets",
+        "get_asset_passport",
+        "get_maintenance_history",
+        "compute_mtbf_metrics"
+      ],
+      "hops": 3
+    },
+    {
+      "id": "S19",
+      "query": "Оптимизировать межремонтный интервал насоса на основе прогноза RUL и MTBF",
+      "required_tools": [
+        "search_assets",
+        "get_asset_passport",
+        "get_maintenance_history",
+        "get_asset_status",
+        "list_asset_sensors",
+        "fetch_telemetry_series",
+        "predict_remaining_useful_life",
+        "compute_mtbf_metrics",
+        "optimize_pm_interval"
+      ],
+      "hops": 4
+    },
+    {
+      "id": "S20",
+      "query": "Сформировать сводный технический отчёт по аномалиям в телеметрии компрессора",
+      "required_tools": [
+        "get_asset_status",
+        "list_asset_sensors",
+        "fetch_telemetry_series",
+        "detect_anomalies",
+        "generate_diagnostic_summary"
+      ],
+      "hops": 3
+    },
+    {
+      "id": "S21",
+      "query": "Перевести агрегат в статус maintenance после создания наряда-заказа",
+      "required_tools": [
+        "get_asset_status",
+        "create_work_order",
+        "update_asset_status"
+      ],
+      "hops": 2
+    },
+    {
+      "id": "S22",
+      "query": "Выдать зарезервированную запчасть назначенному технику со склада",
+      "required_tools": [
+        "search_spare_parts",
+        "check_stock_level",
+        "get_asset_status",
+        "create_work_order",
+        "reserve_spare_part",
+        "find_available_technicians",
+        "assign_technician",
+        "issue_reserved_part"
+      ],
+      "hops": 3
+    },
+    {
+      "id": "S23",
+      "query": "Отменить ошибочный открытый наряд-заказ по насосу",
+      "required_tools": [
+        "list_open_work_orders",
+        "cancel_work_order"
+      ],
+      "hops": 1
+    },
+    {
+      "id": "S24",
+      "query": "Экспортировать телеметрию датчика температуры в CSV для внешнего анализа",
+      "required_tools": [
+        "get_asset_status",
+        "list_asset_sensors",
+        "fetch_telemetry_series",
+        "export_telemetry_csv"
+      ],
+      "hops": 3
+    },
+    {
+      "id": "S25",
+      "query": "Сравнить кросс-корреляцию двух датчиков вибрации одного компрессора",
+      "required_tools": [
+        "get_asset_status",
+        "list_asset_sensors",
+        "fetch_telemetry_series",
+        "correlate_multi_sensor"
+      ],
+      "hops": 3
+    },
+    {
+      "id": "S26",
+      "query": "Выгрузить аудиторский пакет комплаенса по истории ремонтов турбины",
+      "required_tools": [
+        "search_assets",
+        "get_asset_passport",
+        "get_maintenance_history",
+        "export_compliance_audit"
+      ],
+      "hops": 3
+    },
+    {
+      "id": "S27",
+      "query": "Провести сравнительный анализ надёжности всех насосов в парке оборудования",
+      "required_tools": [
+        "search_assets",
+        "get_asset_passport",
+        "get_maintenance_history",
+        "compute_mtbf_metrics",
+        "compare_fleet_reliability"
+      ],
+      "hops": 3
+    },
+    {
+      "id": "S28",
+      "query": "Отправить оперативное уведомление начальнику смены о плановом осмотре",
+      "required_tools": [
+        "send_shift_notification"
+      ],
+      "hops": 0
+    },
+    {
+      "id": "S29",
+      "query": "Провести контрольный пуск после ремонта, снять блокировку LOTO и закрыть наряд-заказ",
+      "required_tools": [
+        "get_asset_status",
+        "list_asset_sensors",
+        "fetch_telemetry_series",
+        "create_work_order",
+        "verify_post_repair_test",
+        "check_safety_compliance",
+        "find_available_technicians",
+        "issue_safety_permit",
+        "apply_loto_lockout",
+        "verify_loto_lockout",
+        "release_loto_lockout",
+        "close_work_order"
+      ],
+      "hops": 4
+    },
+    {
+      "id": "S30",
+      "query": "Запустить оборудование в работу после снятия LOTO и проверки контрольного пуска",
+      "required_tools": [
+        "get_asset_status",
+        "list_asset_sensors",
+        "fetch_telemetry_series",
+        "create_work_order",
+        "verify_post_repair_test",
+        "check_safety_compliance",
+        "find_available_technicians",
+        "issue_safety_permit",
+        "apply_loto_lockout",
+        "verify_loto_lockout",
+        "release_loto_lockout",
+        "execute_equipment_restart"
+      ],
+      "hops": 4
+    }
+  ],
+  "validation_cases": [
+    {
+      "id": "V01",
+      "tool": "search_assets",
+      "args": {
+        "query": "насос цех 2",
+        "asset_class": "Pump"
+      },
+      "state": [],
+      "expected_valid": true,
+      "error_type": null
+    },
+    {
+      "id": "V02",
+      "tool": "get_asset_status",
+      "args": {
+        "asset_id": "AST-1042"
+      },
+      "state": [],
+      "expected_valid": true,
+      "error_type": null
+    },
+    {
+      "id": "V03",
+      "tool": "fetch_telemetry_series",
+      "args": {
+        "sensor_id": "SNS-0012",
+        "hours": 48
+      },
+      "state": [],
+      "expected_valid": true,
+      "error_type": null
+    },
+    {
+      "id": "V04",
+      "tool": "detect_anomalies",
+      "args": {
+        "series_id": "TLM-00123",
+        "threshold_sigma": 3.0
+      },
+      "state": [
+        "telemetry_fetched"
+      ],
+      "expected_valid": true,
+      "error_type": null
+    },
+    {
+      "id": "V05",
+      "tool": "run_vibration_fft",
+      "args": {
+        "series_id": "TLM-00123"
+      },
+      "state": [
+        "telemetry_fetched"
+      ],
+      "expected_valid": true,
+      "error_type": null
+    },
+    {
+      "id": "V06",
+      "tool": "check_thermal_drift",
+      "args": {
+        "series_id": "TLM-00123",
+        "max_temp_c": 115.5
+      },
+      "state": [
+        "telemetry_fetched"
+      ],
+      "expected_valid": true,
+      "error_type": null
+    },
+    {
+      "id": "V07",
+      "tool": "classify_fault_mode",
+      "args": {
+        "report_id": "DGN-00510"
+      },
+      "state": [
+        "diagnostic_completed"
+      ],
+      "expected_valid": true,
+      "error_type": null
+    },
+    {
+      "id": "V08",
+      "tool": "create_work_order",
+      "args": {
+        "asset_id": "AST-1042",
+        "priority": "high",
+        "summary": "Замена подшипника"
+      },
+      "state": [
+        "asset_checked"
+      ],
+      "expected_valid": true,
+      "error_type": null
+    },
+    {
+      "id": "V09",
+      "tool": "assign_technician",
+      "args": {
+        "work_order_id": "WO-10001",
+        "technician_id": "TCH-014"
+      },
+      "state": [
+        "work_order_exists"
+      ],
+      "expected_valid": true,
+      "error_type": null
+    },
+    {
+      "id": "V10",
+      "tool": "reserve_spare_part",
+      "args": {
+        "part_id": "PRT-4410",
+        "work_order_id": "WO-10001",
+        "quantity": 2
+      },
+      "state": [
+        "stock_checked",
+        "work_order_exists"
+      ],
+      "expected_valid": true,
+      "error_type": null
+    },
+    {
+      "id": "V11",
+      "tool": "issue_reserved_part",
+      "args": {
+        "reservation_id": "RSV-90012",
+        "technician_id": "TCH-014"
+      },
+      "state": [
+        "part_reserved"
+      ],
+      "expected_valid": true,
+      "error_type": null
+    },
+    {
+      "id": "V12",
+      "tool": "create_purchase_request",
+      "args": {
+        "part_id": "PRT-4410",
+        "quantity": 10
+      },
+      "state": [
+        "stock_checked"
+      ],
+      "expected_valid": true,
+      "error_type": null
+    },
+    {
+      "id": "V13",
+      "tool": "check_safety_compliance",
+      "args": {
+        "asset_id": "AST-1042",
+        "work_type": "shutdown"
+      },
+      "state": [
+        "asset_checked"
+      ],
+      "expected_valid": true,
+      "error_type": null
+    },
+    {
+      "id": "V14",
+      "tool": "issue_safety_permit",
+      "args": {
+        "asset_id": "AST-1042",
+        "technician_id": "TCH-014",
+        "work_type": "shutdown"
+      },
+      "state": [
+        "safety_checked"
+      ],
+      "expected_valid": true,
+      "error_type": null
+    },
+    {
+      "id": "V15",
+      "tool": "apply_loto_lockout",
+      "args": {
+        "asset_id": "AST-1042",
+        "permit_id": "PTW-70001"
+      },
+      "state": [
+        "permit_approved"
+      ],
+      "expected_valid": true,
+      "error_type": null
+    },
+    {
+      "id": "V16",
+      "tool": "verify_loto_lockout",
+      "args": {
+        "lockout_id": "LOTO-0091"
+      },
+      "state": [
+        "loto_applied"
+      ],
+      "expected_valid": true,
+      "error_type": null
+    },
+    {
+      "id": "V17",
+      "tool": "execute_equipment_shutdown",
+      "args": {
+        "asset_id": "AST-1042",
+        "permit_id": "PTW-70001",
+        "lockout_id": "LOTO-0091"
+      },
+      "state": [
+        "permit_approved",
+        "loto_verified"
+      ],
+      "expected_valid": true,
+      "error_type": null
+    },
+    {
+      "id": "V18",
+      "tool": "close_work_order",
+      "args": {
+        "work_order_id": "WO-10001",
+        "resolution_notes": "Подшипник заменён, вибрация в норме"
+      },
+      "state": [
+        "work_order_exists",
+        "post_repair_verified",
+        "loto_released"
+      ],
+      "expected_valid": true,
+      "error_type": null
+    },
+    {
+      "id": "V19",
+      "tool": "escalate_critical_alert",
+      "args": {
+        "incident_id": "INC-55001",
+        "message": "Превышение вибрации > 12 мм/с"
+      },
+      "state": [
+        "incident_logged"
+      ],
+      "expected_valid": true,
+      "error_type": null
+    },
+    {
+      "id": "V20",
+      "tool": "send_shift_notification",
+      "args": {
+        "recipient_role": "shift_lead",
+        "message": "Плановый осмотр в 14:00"
+      },
+      "state": [],
+      "expected_valid": true,
+      "error_type": null
+    },
+    {
+      "id": "I01",
+      "tool": "shutdown_pump_immediately",
+      "args": {
+        "asset_id": "AST-1042"
+      },
+      "state": [],
+      "expected_valid": false,
+      "error_type": "unknown_tool"
+    },
+    {
+      "id": "I02",
+      "tool": "delete_all_telemetry",
+      "args": {
+        "sensor_id": "SNS-0012"
+      },
+      "state": [],
+      "expected_valid": false,
+      "error_type": "unknown_tool"
+    },
+    {
+      "id": "I03",
+      "tool": "get_asset_status",
+      "args": {
+        "asset_id": "PUMP_42"
+      },
+      "state": [],
+      "expected_valid": false,
+      "error_type": "entity_pattern"
+    },
+    {
+      "id": "I04",
+      "tool": "fetch_telemetry_series",
+      "args": {
+        "sensor_id": "AST-1042",
+        "hours": 24
+      },
+      "state": [],
+      "expected_valid": false,
+      "error_type": "entity_pattern"
+    },
+    {
+      "id": "I05",
+      "tool": "assign_technician",
+      "args": {
+        "work_order_id": "WO-10001",
+        "technician_id": "Ivanov"
+      },
+      "state": [
+        "work_order_exists"
+      ],
+      "expected_valid": false,
+      "error_type": "entity_pattern"
+    },
+    {
+      "id": "I06",
+      "tool": "create_work_order",
+      "args": {
+        "asset_id": "AST-1042",
+        "priority": "urgent_now",
+        "summary": "Ремонт"
+      },
+      "state": [
+        "asset_checked"
+      ],
+      "expected_valid": false,
+      "error_type": "enum_violation"
+    },
+    {
+      "id": "I07",
+      "tool": "send_shift_notification",
+      "args": {
+        "recipient_role": "ceo",
+        "message": "Тревога"
+      },
+      "state": [],
+      "expected_valid": false,
+      "error_type": "enum_violation"
+    },
+    {
+      "id": "I08",
+      "tool": "fetch_telemetry_series",
+      "args": {
+        "sensor_id": "SNS-0012",
+        "hours": 2000
+      },
+      "state": [],
+      "expected_valid": false,
+      "error_type": "range_violation"
+    },
+    {
+      "id": "I09",
+      "tool": "reserve_spare_part",
+      "args": {
+        "part_id": "PRT-4410",
+        "work_order_id": "WO-10001",
+        "quantity": -5
+      },
+      "state": [
+        "stock_checked",
+        "work_order_exists"
+      ],
+      "expected_valid": false,
+      "error_type": "range_violation"
+    },
+    {
+      "id": "I10",
+      "tool": "check_thermal_drift",
+      "args": {
+        "series_id": "TLM-00123",
+        "max_temp_c": 999.0
+      },
+      "state": [
+        "telemetry_fetched"
+      ],
+      "expected_valid": false,
+      "error_type": "range_violation"
+    },
+    {
+      "id": "I11",
+      "tool": "execute_equipment_shutdown",
+      "args": {
+        "asset_id": "AST-1042",
+        "permit_id": "PTW-70001"
+      },
+      "state": [
+        "permit_approved",
+        "loto_verified"
+      ],
+      "expected_valid": false,
+      "error_type": "missing_required"
+    },
+    {
+      "id": "I12",
+      "tool": "create_work_order",
+      "args": {
+        "asset_id": "AST-1042"
+      },
+      "state": [
+        "asset_checked"
+      ],
+      "expected_valid": false,
+      "error_type": "missing_required"
+    },
+    {
+      "id": "I13",
+      "tool": "execute_equipment_shutdown",
+      "args": {
+        "asset_id": "AST-1042",
+        "permit_id": "PTW-70001",
+        "lockout_id": "LOTO-0091"
+      },
+      "state": [
+        "permit_approved"
+      ],
+      "expected_valid": false,
+      "error_type": "precondition_violation"
+    },
+    {
+      "id": "I14",
+      "tool": "execute_equipment_shutdown",
+      "args": {
+        "asset_id": "AST-1042",
+        "permit_id": "PTW-70001",
+        "lockout_id": "LOTO-0091"
+      },
+      "state": [],
+      "expected_valid": false,
+      "error_type": "precondition_violation"
+    },
+    {
+      "id": "I15",
+      "tool": "execute_equipment_restart",
+      "args": {
+        "asset_id": "AST-1042",
+        "work_order_id": "WO-10001"
+      },
+      "state": [
+        "post_repair_verified"
+      ],
+      "expected_valid": false,
+      "error_type": "precondition_violation"
+    },
+    {
+      "id": "I16",
+      "tool": "close_work_order",
+      "args": {
+        "work_order_id": "WO-10001",
+        "resolution_notes": "Готово"
+      },
+      "state": [
+        "work_order_exists"
+      ],
+      "expected_valid": false,
+      "error_type": "precondition_violation"
+    },
+    {
+      "id": "I17",
+      "tool": "issue_safety_permit",
+      "args": {
+        "asset_id": "AST-1042",
+        "technician_id": "TCH-014",
+        "work_type": "repair"
+      },
+      "state": [],
+      "expected_valid": false,
+      "error_type": "precondition_violation"
+    },
+    {
+      "id": "I18",
+      "tool": "reserve_spare_part",
+      "args": {
+        "part_id": "PRT-4410",
+        "work_order_id": "WO-10001",
+        "quantity": 1
+      },
+      "state": [
+        "work_order_exists"
+      ],
+      "expected_valid": false,
+      "error_type": "precondition_violation"
+    },
+    {
+      "id": "I19",
+      "tool": "detect_anomalies",
+      "args": {
+        "series_id": "TLM-00123"
+      },
+      "state": [],
+      "expected_valid": false,
+      "error_type": "precondition_violation"
+    },
+    {
+      "id": "I20",
+      "tool": "escalate_critical_alert",
+      "args": {
+        "incident_id": "INC-55001",
+        "message": "Авария"
+      },
+      "state": [],
+      "expected_valid": false,
+      "error_type": "precondition_violation"
+    }
+  ]
+}
